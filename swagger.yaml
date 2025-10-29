@@ -1,0 +1,2526 @@
+openapi: 3.0.0
+info:
+  title: API de Recetario
+  description: Documentación de la API para la aplicación de recetario, incluyendo gestión de usuarios y recetas con roles.
+  version: 1.0.0
+servers:
+  - url: /api
+    description: Servidor de desarrollo
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Usuario:
+      type: object
+      properties:
+        usuario_id:
+          type: integer
+          readOnly: true
+          description: ID único del usuario.
+          example: 1
+        correo:
+          type: string
+          format: email
+          description: Correo electrónico del usuario.
+          example: "juan.perez@example.com"
+        nombre_mostrado:
+          type: string
+          description: Nombre de usuario mostrado.
+          example: "JuanPerez"
+        avatar_url:
+          type: string
+          format: url
+          description: URL del avatar del usuario.
+          example: "https://example.com/avatar.jpg"
+        perfil_id:
+          type: integer
+          description: ID del perfil del usuario (1=Admin, 2=Premium, 3=Logueado).
+          example: 3
+    UsuarioCreate:
+      type: object
+      required:
+        - correo
+        - password
+        - nombre_mostrado
+      properties:
+        correo:
+          type: string
+          format: email
+          example: "nuevo.usuario@example.com"
+        password:
+          type: string
+          format: password
+          example: "passwordSeguro123"
+        nombre_mostrado:
+          type: string
+          example: "NuevoUsuario"
+        avatar_url:
+          type: string
+          format: url
+          example: "https://example.com/nuevo_avatar.jpg"
+    UsuarioUpdate:
+      type: object
+      properties:
+        correo:
+          type: string
+          format: email
+          example: "actualizado.usuario@example.com"
+        password:
+          type: string
+          format: password
+          example: "nuevaPassword123"
+        nombre_mostrado:
+          type: string
+          example: "UsuarioActualizado"
+        avatar_url:
+          type: string
+          format: url
+          example: "https://example.com/avatar_actualizado.jpg"
+        perfil_id:
+          type: integer
+          description: Solo administradores pueden cambiar el perfil_id.
+          example: 3
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: "juan.perez@example.com"
+        password:
+          type: string
+          format: password
+          example: "password123"
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: Token de autenticación JWT.
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        usuario:
+          $ref: '#/components/schemas/Usuario'
+    Receta:
+      type: object
+      properties:
+        receta_id:
+          type: integer
+          readOnly: true
+          description: ID único de la receta.
+          example: 1
+        autor_id:
+          type: integer
+          description: ID del autor de la receta.
+          example: 1
+        porciones:
+          type: integer
+          description: Número de porciones que rinde la receta.
+          example: 4
+        tiempo_preparacion:
+          type: integer
+          description: Tiempo de preparación en minutos.
+          example: 20
+        tiempo_coccion:
+          type: integer
+          description: Tiempo de cocción en minutos.
+          example: 30
+        tiempo_total:
+          type: integer
+          description: Tiempo total en minutos.
+          example: 50
+        dificultad:
+          type: string
+          enum: [facil, media, dificil]
+          description: Nivel de dificultad de la receta.
+          example: "media"
+        estado:
+          type: string
+          enum: [borrador, publicada, archivada]
+          description: Estado de la receta.
+          example: "publicada"
+        published_at:
+          type: string
+          format: date-time
+          description: Fecha de publicación de la receta.
+        is_premium:
+          type: boolean
+          description: Indica si la receta es premium (requiere suscripción).
+          example: false
+        is_public:
+          type: boolean
+          description: Indica si la receta es pública (visible para todos).
+          example: true
+    RecetaCreate:
+      type: object
+      required:
+        - porciones
+        - tiempo_preparacion
+        - tiempo_coccion
+        - dificultad
+        - estado
+      properties:
+        porciones:
+          type: integer
+          example: 4
+        tiempo_preparacion:
+          type: integer
+          example: 20
+        tiempo_coccion:
+          type: integer
+          example: 30
+        dificultad:
+          type: string
+          enum: [facil, media, dificil]
+          example: "media"
+        estado:
+          type: string
+          enum: [borrador, publicada, archivada]
+          example: "publicada"
+        is_premium:
+          type: boolean
+          description: Solo usuarios premium o admin pueden establecer a true.
+          example: false
+        is_public:
+          type: boolean
+          description: Solo admin puede establecer a false.
+          example: true
+    RecetaUpdate:
+      type: object
+      properties:
+        porciones:
+          type: integer
+          example: 4
+        tiempo_preparacion:
+          type: integer
+          example: 20
+        tiempo_coccion:
+          type: integer
+          example: 30
+        dificultad:
+          type: string
+          enum: [facil, media, dificil]
+          example: "media"
+        estado:
+          type: string
+          enum: [borrador, publicada, archivada]
+          example: "publicada"
+        is_premium:
+          type: boolean
+          description: Solo usuarios premium o admin pueden establecer a true.
+          example: false
+        is_public:
+          type: boolean
+          description: Solo admin puede establecer a false.
+          example: true
+    Categoria:
+      type: object
+      properties:
+        categoria_id:
+          type: integer
+          readOnly: true
+          description: ID único de la categoría.
+          example: 1
+        nombre:
+          type: string
+          description: Nombre de la categoría.
+          example: "Postres"
+        slug:
+          type: string
+          description: Slug de la categoría (URL amigable).
+          example: "postres"
+        descripcion:
+          type: string
+          description: Descripción de la categoría.
+          example: "Recetas dulces y postres variados."
+        activa:
+          type: boolean
+          description: Indica si la categoría está activa.
+          example: true
+    CategoriaCreate:
+      type: object
+      required:
+        - nombre
+        - slug
+      properties:
+        nombre:
+          type: string
+          example: "Desayunos"
+        slug:
+          type: string
+          example: "desayunos"
+        descripcion:
+          type: string
+          example: "Ideas para empezar el día con energía."
+        activa:
+          type: boolean
+          example: true
+    CategoriaUpdate:
+      type: object
+      properties:
+        nombre:
+          type: string
+          example: "Cenas Ligeras"
+        slug:
+          type: string
+          example: "cenas-ligeras"
+        descripcion:
+          type: string
+          example: "Opciones saludables para la noche."
+        activa:
+          type: boolean
+          example: true
+    ProcesoMetadatos:
+      type: object
+      properties:
+        tiempoPreparacion:
+          type: string
+          example: "30 minutos"
+        tiempoCoccion:
+          type: string
+          example: "20 minutos"
+        tiempoTotal:
+          type: string
+          example: "50 minutos"
+        porciones:
+          type: integer
+          example: 4
+        dificultad:
+          type: string
+          example: "Media"
+        tags:
+          type: array
+          items:
+            type: string
+          example: ["Mexicana", "Cerdo", "Tacos", "Plato Fuerte"]
+    ProcesoIngredienteItem:
+      type: object
+      properties:
+        nombre:
+          type: string
+          example: "Carne de cerdo"
+        cantidad:
+          type: number
+          example: 500
+        unidad:
+          type: string
+          example: "gramos"
+        nota:
+          type: string
+          example: "en filetes delgados"
+    ProcesoInstruccionItem:
+      type: object
+      properties:
+        paso:
+          type: integer
+          example: 1
+        descripcion:
+          type: string
+          example: "Licuar la pasta de achiote con el jugo de naranja y especias (comino, orégano) para crear el adobo."
+    ProcesoNutricion:
+      type: object
+      properties:
+        calorias:
+          type: integer
+          example: 450
+        proteinas:
+          type: string
+          example: "30g"
+        grasas:
+          type: string
+          example: "20g"
+        carbohidratos:
+          type: string
+          example: "35g"
+    Proceso:
+      type: object
+      properties:
+        proceso_id:
+          type: integer
+          readOnly: true
+          description: ID único del proceso.
+          example: 1
+        titulo:
+          type: string
+          description: Título del proceso.
+          example: "Tacos al Pastor Caseros"
+        descripcion:
+          type: string
+          description: Descripción del proceso.
+          example: "Una receta clásica de tacos al pastor para hacer en casa de forma sencilla."
+        autor:
+          type: string
+          description: Autor del proceso.
+          example: "Juan Pérez"
+        imagenUrl:
+          type: string
+          format: url
+          description: URL de la imagen del proceso.
+          example: "https://ejemplo.com/imagenes/tacos-pastor.jpg"
+        metadatos:
+          $ref: '#/components/schemas/ProcesoMetadatos'
+        ingredientes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcesoIngredienteItem'
+        instrucciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcesoInstruccionItem'
+        nutricion:
+          $ref: '#/components/schemas/ProcesoNutricion'
+    ProcesoCreate:
+      type: object
+      required:
+        - titulo
+      properties:
+        titulo:
+          type: string
+          example: "Nuevo Proceso"
+        descripcion:
+          type: string
+          example: "Descripción del nuevo proceso."
+        autor:
+          type: string
+          example: "Autor del Proceso"
+        imagenUrl:
+          type: string
+          format: url
+          example: "https://ejemplo.com/imagenes/nuevo_proceso.jpg"
+        metadatos:
+          $ref: '#/components/schemas/ProcesoMetadatos'
+        ingredientes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcesoIngredienteItem'
+        instrucciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcesoInstruccionItem'
+        nutricion:
+          $ref: '#/components/schemas/ProcesoNutricion'
+    ProcesoUpdate:
+      type: object
+      properties:
+        titulo:
+          type: string
+          example: "Proceso Actualizado"
+        descripcion:
+          type: string
+          example: "Descripción actualizada del proceso."
+        autor:
+          type: string
+          example: "Autor Actualizado"
+        imagenUrl:
+          type: string
+          format: url
+          example: "https://ejemplo.com/imagenes/proceso_actualizado.jpg"
+        metadatos:
+          $ref: '#/components/schemas/ProcesoMetadatos'
+        ingredientes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcesoIngredienteItem'
+        instrucciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcesoInstruccionItem'
+        nutricion:
+          $ref: '#/components/schemas/ProcesoNutricion'
+    Ingrediente:
+      type: object
+      properties:
+        ingrediente_id:
+          type: integer
+          readOnly: true
+          description: ID único del ingrediente.
+          example: 1
+        nombre_canonico:
+          type: string
+          description: Nombre canónico del ingrediente.
+          example: "Harina de trigo"
+        activo:
+          type: boolean
+          description: Indica si el ingrediente está activo.
+          example: true
+    IngredienteCreate:
+      type: object
+      required:
+        - nombre_canonico
+      properties:
+        nombre_canonico:
+          type: string
+          example: "Azúcar moreno"
+        activo:
+          type: boolean
+          example: true
+    IngredienteUpdate:
+      type: object
+      properties:
+        nombre_canonico:
+          type: string
+          example: "Sal marina"
+        activo:
+          type: boolean
+          example: false
+    RecetaAutor:
+      type: object
+      properties:
+        receta_id:
+          type: integer
+          description: ID de la receta.
+          example: 1
+        usuario_id:
+          type: integer
+          description: ID del usuario autor.
+          example: 1
+        rol_autor:
+          type: string
+          description: Rol del autor en la receta.
+          example: "Creador"
+    RecetaAutorCreate:
+      type: object
+      required:
+        - receta_id
+        - usuario_id
+      properties:
+        receta_id:
+          type: integer
+          example: 1
+        usuario_id:
+          type: integer
+          example: 1
+        rol_autor:
+          type: string
+          example: "Colaborador"
+    RecetaAutorUpdate:
+      type: object
+      properties:
+        rol_autor:
+          type: string
+          example: "Editor"
+    PlanSuscripcion:
+      type: object
+      properties:
+        plan_id:
+          type: integer
+          readOnly: true
+          description: ID único del plan de suscripción.
+          example: 1
+        nombre:
+          type: string
+          description: Nombre del plan.
+          example: "Premium Mensual"
+        precio:
+          type: number
+          format: float
+          description: Precio del plan.
+          example: 9.99
+        moneda:
+          type: string
+          description: Moneda del precio.
+          example: "USD"
+        duracion_meses:
+          type: integer
+          description: Duración del plan en meses.
+          example: 1
+        activo:
+          type: boolean
+          description: Indica si el plan está activo.
+          example: true
+    PlanSuscripcionCreate:
+      type: object
+      required:
+        - nombre
+        - precio
+        - duracion_meses
+      properties:
+        nombre:
+          type: string
+          example: "Premium Anual"
+        precio:
+          type: number
+          format: float
+          example: 99.99
+        moneda:
+          type: string
+          example: "USD"
+        duracion_meses:
+          type: integer
+          example: 12
+        activo:
+          type: boolean
+          example: true
+    PlanSuscripcionUpdate:
+      type: object
+      properties:
+        nombre:
+          type: string
+          example: "Premium Trimestral"
+        precio:
+          type: number
+          format: float
+          example: 29.99
+        moneda:
+          type: string
+          example: "EUR"
+        duracion_meses:
+          type: integer
+          example: 3
+        activo:
+          type: boolean
+          example: true
+    Suscripcion:
+      type: object
+      properties:
+        suscripcion_id:
+          type: integer
+          readOnly: true
+          description: ID único de la suscripción.
+          example: 1
+        usuario_id:
+          type: integer
+          description: ID del usuario suscrito.
+          example: 1
+        plan_id:
+          type: integer
+          description: ID del plan de suscripción.
+          example: 1
+        fecha_inicio:
+          type: string
+          format: date-time
+          description: Fecha de inicio de la suscripción.
+        fecha_fin:
+          type: string
+          format: date-time
+          description: Fecha de fin de la suscripción.
+        estado:
+          type: string
+          description: Estado de la suscripción.
+          example: "activa"
+        id_pago_externo:
+          type: string
+          description: ID de referencia del pago externo.
+          example: "pay_xyz123"
+    SuscripcionCreate:
+      type: object
+      required:
+        - usuario_id
+        - plan_id
+        - fecha_inicio
+        - fecha_fin
+      properties:
+        usuario_id:
+          type: integer
+          example: 1
+        plan_id:
+          type: integer
+          example: 1
+        fecha_inicio:
+          type: string
+          format: date-time
+          example: "2025-01-01T00:00:00Z"
+        fecha_fin:
+          type: string
+          format: date-time
+          example: "2025-02-01T00:00:00Z"
+        estado:
+          type: string
+          example: "activa"
+        id_pago_externo:
+          type: string
+          example: "pay_abc456"
+    SuscripcionUpdate:
+      type: object
+      properties:
+        plan_id:
+          type: integer
+          example: 2
+        fecha_fin:
+          type: string
+          format: date-time
+          example: "2025-03-01T00:00:00Z"
+        estado:
+          type: string
+          example: "cancelada"
+        id_pago_externo:
+          type: string
+          example: "pay_def789"
+    Resena:
+      type: object
+      properties:
+        resena_id:
+          type: integer
+          readOnly: true
+          description: ID único de la reseña.
+          example: 1
+        receta_id:
+          type: integer
+          description: ID de la receta reseñada.
+          example: 1
+        usuario_id:
+          type: integer
+          description: ID del usuario que hizo la reseña.
+          example: 1
+        rating:
+          type: integer
+          description: Calificación de la receta (1-5).
+          example: 5
+        comentario:
+          type: string
+          description: Comentario de la reseña.
+          example: "¡Me encantó esta receta!"
+    ResenaCreate:
+      type: object
+      required:
+        - receta_id
+        - usuario_id
+        - rating
+      properties:
+        receta_id:
+          type: integer
+          example: 1
+        usuario_id:
+          type: integer
+          example: 1
+        rating:
+          type: integer
+          example: 4
+        comentario:
+          type: string
+          example: "Muy buena, aunque le agregaría un poco más de sal."
+    ResenaUpdate:
+      type: object
+      properties:
+        rating:
+          type: integer
+          example: 3
+        comentario:
+          type: string
+          example: "Estaba bien, pero no fue mi favorita."
+    UsuarioRecetaComprada:
+      type: object
+      properties:
+        compra_id:
+          type: integer
+          readOnly: true
+          description: ID único de la compra.
+          example: 1
+        usuario_id:
+          type: integer
+          description: ID del usuario que realizó la compra.
+          example: 1
+        receta_id:
+          type: integer
+          description: ID de la receta comprada.
+          example: 1
+        fecha_compra:
+          type: string
+          format: date-time
+          description: Fecha y hora de la compra.
+          example: "2025-10-29T10:00:00Z"
+        monto_pagado:
+          type: number
+          format: float
+          description: Monto pagado por la receta.
+          example: 75.00
+        moneda:
+          type: string
+          description: Moneda utilizada para el pago.
+          example: "MXN"
+        id_pago_externo:
+          type: string
+          description: ID de referencia del pago en el sistema externo (ej. pasarela de pago).
+          example: "pay_xyz789"
+    UsuarioRecetaCompradaCreate:
+      type: object
+      required:
+        - receta_id
+        - monto_pagado
+        - moneda
+      properties:
+        receta_id:
+          type: integer
+          description: ID de la receta a comprar.
+          example: 1
+        monto_pagado:
+          type: number
+          format: float
+          description: Monto pagado por la receta.
+          example: 75.00
+        moneda:
+          type: string
+          description: Moneda utilizada para el pago.
+          example: "MXN"
+        id_pago_externo:
+          type: string
+          description: ID de referencia del pago en el sistema externo (opcional).
+          example: "pay_xyz789"
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Mensaje de error.
+          example: "Receta no encontrada"
+
+paths:
+  /auth/register:
+    post:
+      summary: Registrar un nuevo usuario
+      tags:
+        - Autenticación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioCreate'
+      responses:
+        '201':
+          description: Usuario registrado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '400':
+          description: Datos de entrada inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/login:
+    post:
+      summary: Iniciar sesión de usuario
+      tags:
+        - Autenticación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Inicio de sesión exitoso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Credenciales inválidas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /usuarios:
+    get:
+      summary: Obtener todos los usuarios
+      tags:
+        - Usuarios
+      description: Retorna una lista de todos los usuarios. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de usuarios obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Usuario'
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '500':
+          description: Error interno del servidor.
+    post:
+      summary: Crear un nuevo usuario (solo para administradores)
+      tags:
+        - Usuarios
+      description: Crea un nuevo usuario. Solo accesible por administradores. Los usuarios estándar deben usar /auth/register.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioCreate'
+      responses:
+        '201':
+          description: Usuario creado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '500':
+          description: Error interno del servidor.
+
+  /usuarios/{id}:
+    get:
+      summary: Obtener un usuario por ID
+      tags:
+        - Usuarios
+      description: Retorna un usuario específico basado en su ID. Solo accesible por administradores o el propio usuario.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del usuario a obtener.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Usuario obtenido exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización.
+        '404':
+          description: Usuario no encontrado.
+        '500':
+          description: Error interno del servidor.
+    put:
+      summary: Actualizar un usuario por ID
+      tags:
+        - Usuarios
+      description: Actualiza un usuario existente basado en su ID. Solo accesible por administradores o el propio usuario.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del usuario a actualizar.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioUpdate'
+      responses:
+        '200':
+          description: Usuario actualizado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización.
+        '404':
+          description: Usuario no encontrado.
+        '500':
+          description: Error interno del servidor.
+    delete:
+      summary: Eliminar un usuario por ID
+      tags:
+        - Usuarios
+      description: Elimina un usuario existente basado en su ID. Solo accesible por administradores o el propio usuario.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del usuario a eliminar.
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Usuario eliminado exitosamente.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización.
+        '404':
+          description: Usuario no encontrado.
+        '500':
+          description: Error interno del servidor.
+
+  /recetas:
+    get:
+      summary: Obtener todas las recetas
+      tags:
+        - Recetas
+      description: |
+        Retorna una lista de recetas. El acceso a las recetas varía según el rol del usuario:
+        - **No logueado:** Solo ve recetas públicas (`is_public: true`).
+        - **Logueado (estándar):** Solo ve recetas públicas (`is_public: true`) y recetas premium que haya comprado.
+        - **Premium:** Ve recetas públicas (`is_public: true`) y todas las recetas premium (`is_premium: true`).
+        - **Admin:** Ve todas las recetas.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de recetas obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Receta'
+              examples:
+                UnauthenticatedUser:
+                  summary: Respuesta para usuario no logueado
+                  value:
+                    - receta_id: 1
+                      autor_id: 101
+                      porciones: 4
+                      tiempo_preparacion: 20
+                      tiempo_coccion: 30
+                      tiempo_total: 50
+                      dificultad: "media"
+                      estado: "publicada"
+                      published_at: "2025-10-28T10:00:00Z"
+                      is_premium: false
+                      is_public: true
+                    - receta_id: 3
+                      autor_id: 103
+                      porciones: 2
+                      tiempo_preparacion: 15
+                      tiempo_coccion: 25
+                      tiempo_total: 40
+                      dificultad: "facil"
+                      estado: "publicada"
+                      published_at: "2025-10-27T14:30:00Z"
+                      is_premium: false
+                      is_public: true
+                LoggedInUser:
+                  summary: Respuesta para usuario logueado (no premium)
+                  value:
+                    - receta_id: 1
+                      autor_id: 101
+                      porciones: 4
+                      tiempo_preparacion: 20
+                      tiempo_coccion: 30
+                      tiempo_total: 50
+                      dificultad: "media"
+                      estado: "publicada"
+                      published_at: "2025-10-28T10:00:00Z"
+                      is_premium: false
+                      is_public: true
+                    - receta_id: 3
+                      autor_id: 103
+                      porciones: 2
+                      tiempo_preparacion: 15
+                      tiempo_coccion: 25
+                      tiempo_total: 40
+                      dificultad: "facil"
+                      estado: "publicada"
+                      published_at: "2025-10-27T14:30:00Z"
+                      is_premium: false
+                      is_public: true
+                    - receta_id: 5 # Receta premium comprada
+                      autor_id: 105
+                      porciones: 6
+                      tiempo_preparacion: 40
+                      tiempo_coccion: 60
+                      tiempo_total: 100
+                      dificultad: "dificil"
+                      estado: "publicada"
+                      published_at: "2025-10-26T09:00:00Z"
+                      is_premium: true
+                      is_public: false
+                PremiumUser:
+                  summary: Respuesta para usuario premium
+                  value:
+                    - receta_id: 1
+                      autor_id: 101
+                      porciones: 4
+                      tiempo_preparacion: 20
+                      tiempo_coccion: 30
+                      tiempo_total: 50
+                      dificultad: "media"
+                      estado: "publicada"
+                      published_at: "2025-10-28T10:00:00Z"
+                      is_premium: false
+                      is_public: true
+                    - receta_id: 2 # Receta premium
+                      autor_id: 102
+                      porciones: 6
+                      tiempo_preparacion: 30
+                      tiempo_coccion: 45
+                      tiempo_total: 75
+                      dificultad: "dificil"
+                      estado: "publicada"
+                      published_at: "2025-10-28T11:00:00Z"
+                      is_premium: true
+                      is_public: false
+                    - receta_id: 3
+                      autor_id: 103
+                      porciones: 2
+                      tiempo_preparacion: 15
+                      tiempo_coccion: 25
+                      tiempo_total: 40
+                      dificultad: "facil"
+                      estado: "publicada"
+                      published_at: "2025-10-27T14:30:00Z"
+                      is_premium: false
+                      is_public: true
+                    - receta_id: 4 # Otra receta premium
+                      autor_id: 104
+                      porciones: 8
+                      tiempo_preparacion: 60
+                      tiempo_coccion: 90
+                      tiempo_total: 150
+                      dificultad: "dificil"
+                      estado: "publicada"
+                      published_at: "2025-10-27T16:00:00Z"
+                      is_premium: true
+                      is_public: false
+        '500':
+          description: Error interno del servidor.
+    post:
+      summary: Crear una nueva receta
+      tags:
+        - Recetas
+      description: |
+        Crea una nueva receta.
+        - **Logueado (estándar):** Puede crear recetas, pero `is_premium` siempre será `false` y `is_public` siempre `true`.
+        - **Premium:** Puede crear recetas premium (`is_premium: true`) y públicas.
+        - **Admin:** Puede crear cualquier tipo de receta y establecer `is_premium` e `is_public` libremente.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecetaCreate'
+      responses:
+        '201':
+          description: Receta creada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receta'
+        '400':
+          description: Datos de entrada inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: No autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /recetas/{id}:
+    get:
+      summary: Obtener una receta por ID
+      tags:
+        - Recetas
+      description: |
+        Retorna una receta específica basada en su ID. El acceso a la receta está controlado por el middleware:
+        - **Recetas públicas:** Accesibles para todos (no logueados, logueados, premium, admin).
+        - **Recetas premium:** Accesibles solo para usuarios premium, admin, o usuarios logueados que la hayan comprado.
+        - **Recetas privadas (is_public: false, is_premium: false):** Accesibles solo para el autor o admin.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la receta a obtener.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Receta obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receta'
+              examples:
+                PublicRecipeUnauthenticated:
+                  summary: Receta pública para usuario no logueado
+                  value:
+                    receta_id: 1
+                    autor_id: 101
+                    porciones: 4
+                    tiempo_preparacion: 20
+                    tiempo_coccion: 30
+                    tiempo_total: 50
+                    dificultad: "media"
+                    estado: "publicada"
+                    published_at: "2025-10-28T10:00:00Z"
+                    is_premium: false
+                    is_public: true
+                PremiumRecipeLoggedInPurchased:
+                  summary: Receta premium comprada por usuario logueado
+                  value:
+                    receta_id: 5
+                    autor_id: 105
+                    porciones: 6
+                    tiempo_preparacion: 40
+                    tiempo_coccion: 60
+                    tiempo_total: 100
+                    dificultad: "dificil"
+                    estado: "publicada"
+                    published_at: "2025-10-26T09:00:00Z"
+                    is_premium: true
+                    is_public: false
+                PremiumRecipePremiumUser:
+                  summary: Receta premium para usuario premium
+                  value:
+                    receta_id: 2
+                    autor_id: 102
+                    porciones: 6
+                    tiempo_preparacion: 30
+                    tiempo_coccion: 45
+                    tiempo_total: 75
+                    dificultad: "dificil"
+                    estado: "publicada"
+                    published_at: "2025-10-28T11:00:00Z"
+                    is_premium: true
+                    is_public: false
+        '401':
+          description: No autenticado (si se intenta acceder a una receta protegida sin token).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                UnauthenticatedAccessToPremium:
+                  summary: Intento de acceso no autenticado a receta premium
+                  value:
+                    message: "Se requiere autenticación para acceder a esta receta"
+        '403':
+          description: Sin autorización para acceder a esta receta.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                LoggedInAccessToUnpurchasedPremium:
+                  summary: Usuario logueado intenta acceder a receta premium no comprada
+                  value:
+                    message: "Sin autorización. Esta receta es premium y no ha sido comprada."
+                LoggedInAccessToPrivate:
+                  summary: Usuario logueado intenta acceder a receta privada (no premium, no pública)
+                  value:
+                    message: "Acceso denegado a esta receta"
+        '404':
+          description: Receta no encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      summary: Actualizar una receta por ID
+      tags:
+        - Recetas
+      description: |
+        Actualiza una receta existente basada en su ID.
+        - Solo el autor de la receta o un administrador pueden actualizarla.
+        - **Usuarios premium/admin:** Pueden modificar `is_premium`.
+        - **Admin:** Puede modificar `is_public`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la receta a actualizar.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecetaUpdate'
+      responses:
+        '200':
+          description: Receta actualizada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receta'
+        '400':
+          description: Datos de entrada inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: No autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Sin autorización para actualizar esta receta.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Receta no encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Eliminar una receta por ID
+      tags:
+        - Recetas
+      description: |
+        Elimina una receta existente basada en su ID.
+        - Solo el autor de la receta o un administrador pueden eliminarla.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la receta a eliminar.
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Receta eliminada exitosamente.
+        '401':
+          description: No autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Sin autorización para eliminar esta receta.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Receta no encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error interno del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /categorias:
+    get:
+      summary: Obtener todas las categorías
+      tags:
+        - Categorías
+      description: Retorna una lista de todas las categorías.
+      responses:
+        '200':
+          description: Lista de categorías obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Categoria'
+        '500':
+          description: Error interno del servidor.
+    post:
+      summary: Crear una nueva categoría
+      tags:
+        - Categorías
+      description: Crea una nueva categoría. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaCreate'
+      responses:
+        '201':
+          description: Categoría creada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Categoria'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '500':
+          description: Error interno del servidor.
+
+  /categorias/{id}:
+    get:
+      summary: Obtener una categoría por ID
+      tags:
+        - Categorías
+      description: Retorna una categoría específica basada en su ID.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la categoría a obtener.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Categoría obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Categoria'
+        '404':
+          description: Categoría no encontrada.
+        '500':
+          description: Error interno del servidor.
+    put:
+      summary: Actualizar una categoría por ID
+      tags:
+        - Categorías
+      description: Actualiza una categoría existente basada en su ID. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la categoría a actualizar.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaUpdate'
+      responses:
+        '200':
+          description: Categoría actualizada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Categoria'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '404':
+          description: Categoría no encontrada.
+        '500':
+          description: Error interno del servidor.
+    delete:
+      summary: Eliminar una categoría por ID
+      tags:
+        - Categorías
+      description: Elimina una categoría existente basada en su ID. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la categoría a eliminar.
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Categoría eliminada exitosamente.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '404':
+          description: Categoría no encontrada.
+        '500':
+          description: Error interno del servidor.
+
+  /procesos:
+    get:
+      summary: Obtener todos los procesos
+      tags:
+        - Procesos
+      description: Retorna una lista de todos los procesos.
+      responses:
+        '200':
+          description: Lista de procesos obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Proceso'
+        '500':
+          description: Error interno del servidor.
+    post:
+      summary: Crear un nuevo proceso
+      tags:
+        - Procesos
+      description: Crea un nuevo proceso. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProcesoCreate'
+      responses:
+        '201':
+          description: Proceso creado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proceso'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '500':
+          description: Error interno del servidor.
+
+  /procesos/{id}:
+    get:
+      summary: Obtener un proceso por ID
+      tags:
+        - Procesos
+      description: Retorna un proceso específico basado en su ID.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del proceso a obtener.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Proceso obtenido exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proceso'
+        '404':
+          description: Proceso no encontrado.
+        '500':
+          description: Error interno del servidor.
+    put:
+      summary: Actualizar un proceso por ID
+      tags:
+        - Procesos
+      description: Actualiza un proceso existente basado en su ID. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del proceso a actualizar.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProcesoUpdate'
+      responses:
+        '200':
+          description: Proceso actualizado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proceso'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '404':
+          description: Proceso no encontrado.
+        '500':
+          description: Error interno del servidor.
+    delete:
+      summary: Eliminar un proceso por ID
+      tags:
+        - Procesos
+      description: Elimina un proceso existente basado en su ID. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del proceso a eliminar.
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Proceso eliminado exitosamente.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '404':
+          description: Proceso no encontrado.
+        '500':
+          description: Error interno del servidor.
+
+  /ingredientes:
+    get:
+      summary: Obtener todos los ingredientes
+      tags:
+        - Ingredientes
+      description: Retorna una lista de todos los ingredientes.
+      responses:
+        '200':
+          description: Lista de ingredientes obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ingrediente'
+        '500':
+          description: Error interno del servidor.
+    post:
+      summary: Crear un nuevo ingrediente
+      tags:
+        - Ingredientes
+      description: Crea un nuevo ingrediente. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngredienteCreate'
+      responses:
+        '201':
+          description: Ingrediente creado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ingrediente'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '500':
+          description: Error interno del servidor.
+
+  /ingredientes/{id}:
+    get:
+      summary: Obtener un ingrediente por ID
+      tags:
+        - Ingredientes
+      description: Retorna un ingrediente específico basado en su ID.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del ingrediente a obtener.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Ingrediente obtenido exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ingrediente'
+        '404':
+          description: Ingrediente no encontrado.
+        '500':
+          description: Error interno del servidor.
+    put:
+      summary: Actualizar un ingrediente por ID
+      tags:
+        - Ingredientes
+      description: Actualiza un ingrediente existente basado en su ID. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del ingrediente a actualizar.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngredienteUpdate'
+      responses:
+        '200':
+          description: Ingrediente actualizado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ingrediente'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '404':
+          description: Ingrediente no encontrado.
+        '500':
+          description: Error interno del servidor.
+    delete:
+      summary: Eliminar un ingrediente por ID
+      tags:
+        - Ingredientes
+      description: Elimina un ingrediente existente basado en su ID. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del ingrediente a eliminar.
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Ingrediente eliminado exitosamente.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '404':
+          description: Ingrediente no encontrado.
+        '500':
+          description: Error interno del servidor.
+
+  /receta_autores:
+    get:
+      summary: Obtener todas las relaciones Receta-Autor
+      tags:
+        - Receta-Autor
+      description: Retorna una lista de todas las relaciones entre recetas y autores. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de relaciones obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RecetaAutor'
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '500':
+          description: Error interno del servidor.
+    post:
+      summary: Crear una nueva relación Receta-Autor
+      tags:
+        - Receta-Autor
+      description: Crea una nueva relación entre una receta y un autor. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecetaAutorCreate'
+      responses:
+        '201':
+          description: Relación creada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecetaAutor'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '500':
+          description: Error interno del servidor.
+
+  /receta_autores/{receta_id}/{usuario_id}:
+    get:
+      summary: Obtener una relación Receta-Autor por IDs
+      tags:
+        - Receta-Autor
+      description: Retorna una relación específica entre receta y autor. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: receta_id
+          in: path
+          required: true
+          description: ID de la receta.
+          schema:
+            type: integer
+        - name: usuario_id
+          in: path
+          required: true
+          description: ID del usuario autor.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Relación obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecetaAutor'
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '404':
+          description: Relación no encontrada.
+        '500':
+          description: Error interno del servidor.
+    put:
+      summary: Actualizar una relación Receta-Autor por IDs
+      tags:
+        - Receta-Autor
+      description: Actualiza una relación existente entre receta y autor. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: receta_id
+          in: path
+          required: true
+          description: ID de la receta.
+          schema:
+            type: integer
+        - name: usuario_id
+          in: path
+          required: true
+          description: ID del usuario autor.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecetaAutorUpdate'
+      responses:
+        '200':
+          description: Relación actualizada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecetaAutor'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '404':
+          description: Relación no encontrada.
+        '500':
+          description: Error interno del servidor.
+    delete:
+      summary: Eliminar una relación Receta-Autor por IDs
+      tags:
+        - Receta-Autor
+      description: Elimina una relación existente entre receta y autor. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: receta_id
+          in: path
+          required: true
+          description: ID de la receta.
+          schema:
+            type: integer
+        - name: usuario_id
+          in: path
+          required: true
+          description: ID del usuario autor.
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Relación eliminada exitosamente.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '404':
+          description: Relación no encontrada.
+        '500':
+          description: Error interno del servidor.
+
+  /planes_suscripcion:
+    get:
+      summary: Obtener todos los planes de suscripción
+      tags:
+        - Planes de Suscripción
+      description: Retorna una lista de todos los planes de suscripción disponibles.
+      responses:
+        '200':
+          description: Lista de planes obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlanSuscripcion'
+        '500':
+          description: Error interno del servidor.
+    post:
+      summary: Crear un nuevo plan de suscripción
+      tags:
+        - Planes de Suscripción
+      description: Crea un nuevo plan de suscripción. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanSuscripcionCreate'
+      responses:
+        '201':
+          description: Plan creado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanSuscripcion'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '500':
+          description: Error interno del servidor.
+
+  /planes_suscripcion/{id}:
+    get:
+      summary: Obtener un plan de suscripción por ID
+      tags:
+        - Planes de Suscripción
+      description: Retorna un plan de suscripción específico basado en su ID.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del plan de suscripción a obtener.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Plan obtenido exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanSuscripcion'
+        '404':
+          description: Plan no encontrado.
+        '500':
+          description: Error interno del servidor.
+    put:
+      summary: Actualizar un plan de suscripción por ID
+      tags:
+        - Planes de Suscripción
+      description: Actualiza un plan de suscripción existente basado en su ID. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del plan de suscripción a actualizar.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanSuscripcionUpdate'
+      responses:
+        '200':
+          description: Plan actualizado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanSuscripcion'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '404':
+          description: Plan no encontrado.
+        '500':
+          description: Error interno del servidor.
+    delete:
+      summary: Eliminar un plan de suscripción por ID
+      tags:
+        - Planes de Suscripción
+      description: Elimina un plan de suscripción existente basado en su ID. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del plan de suscripción a eliminar.
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Plan eliminado exitosamente.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '404':
+          description: Plan no encontrado.
+        '500':
+          description: Error interno del servidor.
+
+  /suscripciones:
+    get:
+      summary: Obtener todas las suscripciones
+      tags:
+        - Suscripciones
+      description: Retorna una lista de todas las suscripciones. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de suscripciones obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Suscripcion'
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '500':
+          description: Error interno del servidor.
+    post:
+      summary: Crear una nueva suscripción
+      tags:
+        - Suscripciones
+      description: Crea una nueva suscripción. Solo accesible por administradores.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuscripcionCreate'
+      responses:
+        '201':
+          description: Suscripción creada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suscripcion'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '500':
+          description: Error interno del servidor.
+
+  /suscripciones/{id}:
+    get:
+      summary: Obtener una suscripción por ID
+      tags:
+        - Suscripciones
+      description: Retorna una suscripción específica basada en su ID. Solo accesible por administradores o el usuario propietario.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la suscripción a obtener.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Suscripción obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suscripcion'
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización.
+        '404':
+          description: Suscripción no encontrada.
+        '500':
+          description: Error interno del servidor.
+    put:
+      summary: Actualizar una suscripción por ID
+      tags:
+        - Suscripciones
+      description: Actualiza una suscripción existente basada en su ID. Solo accesible por administradores o el usuario propietario.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la suscripción a actualizar.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuscripcionUpdate'
+      responses:
+        '200':
+          description: Suscripción actualizada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suscripcion'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización.
+        '404':
+          description: Suscripción no encontrada.
+        '500':
+          description: Error interno del servidor.
+    delete:
+      summary: Eliminar una suscripción por ID
+      tags:
+        - Suscripciones
+      description: Elimina una suscripción existente basada en su ID. Solo accesible por administradores o el usuario propietario.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la suscripción a eliminar.
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Suscripción eliminada exitosamente.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización.
+        '404':
+          description: Suscripción no encontrada.
+        '500':
+          description: Error interno del servidor.
+
+  /resenas:
+    get:
+      summary: Obtener todas las reseñas
+      tags:
+        - Reseñas
+      description: Retorna una lista de todas las reseñas. Accesible para todos.
+      responses:
+        '200':
+          description: Lista de reseñas obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Resena'
+        '500':
+          description: Error interno del servidor.
+    post:
+      summary: Crear una nueva reseña
+      tags:
+        - Reseñas
+      description: |
+        Crea una nueva reseña para una receta.
+        - **No logueado:** No puede comentar.
+        - **Logueado (estándar):** Puede comentar solo en recetas públicas.
+        - **Premium:** Puede comentar en recetas públicas y premium.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResenaCreate'
+      responses:
+        '201':
+          description: Reseña creada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resena'
+        '400':
+          description: Datos de entrada inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: No autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Sin autorización para comentar en esta receta o por el tipo de usuario.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Receta no encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error interno del servidor.
+    post:
+      summary: Crear una nueva reseña
+      tags:
+        - Reseñas
+      description: Crea una nueva reseña. Solo accesible por usuarios logueados.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResenaCreate'
+      responses:
+        '201':
+          description: Reseña creada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resena'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '500':
+          description: Error interno del servidor.
+
+  /resenas/{id}:
+    get:
+      summary: Obtener una reseña por ID
+      tags:
+        - Reseñas
+      description: Retorna una reseña específica basada en su ID.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la reseña a obtener.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Reseña obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resena'
+        '404':
+          description: Reseña no encontrada.
+        '500':
+          description: Error interno del servidor.
+    put:
+      summary: Actualizar una reseña por ID
+      tags:
+        - Reseñas
+      description: Actualiza una reseña existente basada en su ID. Solo accesible por el usuario que la creó o un administrador.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la reseña a actualizar.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResenaUpdate'
+      responses:
+        '200':
+          description: Reseña actualizada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resena'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización.
+        '404':
+          description: Reseña no encontrada.
+        '500':
+          description: Error interno del servidor.
+        '500':
+          description: Error interno del servidor.
+
+  /usuario_receta_comprada:
+    get:
+      summary: Obtener todas las compras de recetas de usuarios
+      tags:
+        - Compras de Recetas
+      description: |
+        Retorna una lista de todas las compras de recetas realizadas por usuarios.
+        - **Admin:** Puede ver todas las compras.
+        - **Logueado (estándar/premium):** Solo puede ver sus propias compras.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de compras obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UsuarioRecetaComprada'
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización.
+        '500':
+          description: Error interno del servidor.
+    post:
+      summary: Registrar una nueva compra de receta
+      tags:
+        - Compras de Recetas
+      description: |
+        Registra la compra de una receta premium por parte de un usuario logueado.
+        - **Logueado (estándar/premium):** Puede comprar recetas premium.
+        - Se verifica que la receta sea premium y que el usuario no sea el autor ni la haya comprado previamente.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioRecetaCompradaCreate'
+      responses:
+        '201':
+          description: Compra registrada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioRecetaComprada'
+        '400':
+          description: Datos de entrada inválidos o monto insuficiente.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (ej. receta no premium, usuario es autor, o ya compró la receta).
+        '404':
+          description: Receta no encontrada.
+        '409':
+          description: El usuario ya ha comprado esta receta.
+        '500':
+          description: Error interno del servidor.
+
+  /usuario_receta_comprada/{id}:
+    get:
+      summary: Obtener una compra de receta por ID
+      tags:
+        - Compras de Recetas
+      description: |
+        Retorna una compra de receta específica basada en su ID.
+        - **Admin:** Puede ver cualquier compra.
+        - **Logueado (estándar/premium):** Solo puede ver sus propias compras.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la compra a obtener.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Compra obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioRecetaComprada'
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización.
+        '404':
+          description: Compra no encontrada.
+        '500':
+          description: Error interno del servidor.
+    put:
+      summary: Actualizar una compra de receta por ID
+      tags:
+        - Compras de Recetas
+      description: |
+        Actualiza una compra de receta existente basada en su ID.
+        - **Solo accesible por administradores.**
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la compra a actualizar.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioRecetaCompradaCreate' # Assuming update uses similar fields
+      responses:
+        '200':
+          description: Compra actualizada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioRecetaComprada'
+        '400':
+          description: Datos de entrada inválidos.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '404':
+          description: Compra no encontrada.
+        '500':
+          description: Error interno del servidor.
+    delete:
+      summary: Eliminar una compra de receta por ID
+      tags:
+        - Compras de Recetas
+      description: |
+        Elimina una compra de receta existente basada en su ID.
+        - **Solo accesible por administradores.**
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la compra a eliminar.
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Compra eliminada exitosamente.
+        '401':
+          description: No autenticado.
+        '403':
+          description: Sin autorización (solo administradores).
+        '404':
+          description: Compra no encontrada.
+        '500':
+          description: Error interno del servidor.

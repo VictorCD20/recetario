@@ -1,0 +1,68 @@
+{
+  "titulo": "Tacos al Pastor Caseros",
+  "descripcion": "Una receta clásica de tacos al pastor para hacer en casa de forma sencilla.",
+  "autor": "Juan Pérez",
+  "imagenUrl": "https://ejemplo.com/imagenes/tacos-pastor.jpg",
+  "metadatos": {
+    "tiempoPreparacion": "30 minutos",
+    "tiempoCoccion": "20 minutos",
+    "tiempoTotal": "50 minutos",
+    "porciones": 4,
+    "dificultad": "Media",
+    "tags": ["Mexicana", "Cerdo", "Tacos", "Plato Fuerte"]
+  },
+  "ingredientes": [
+    {
+      "nombre": "Carne de cerdo",
+      "cantidad": 500,
+      "unidad": "gramos",
+      "nota": "en filetes delgados"
+    },
+    {
+      "nombre": "Achiote en pasta",
+      "cantidad": 100,
+      "unidad": "gramos"
+    },
+    {
+      "nombre": "Jugo de naranja agria",
+      "cantidad": 0.5,
+      "unidad": "taza"
+    },
+    {
+      "nombre": "Piña",
+      "cantidad": 1,
+      "unidad": "rodaja",
+      "nota": "para servir"
+    },
+    {
+      "nombre": "Cilantro y cebolla",
+      "cantidad": 1,
+      "unidad": "al gusto",
+      "nota": "picados"
+    }
+  ],
+  "instrucciones": [
+    {
+      "paso": 1,
+      "descripcion": "Licuar la pasta de achiote con el jugo de naranja y especias (comino, orégano) para crear el adobo."
+    },
+    {
+      "paso": 2,
+      "descripcion": "Marinar la carne de cerdo en el adobo durante al menos 2 horas en el refrigerador."
+    },
+    {
+      "paso": 3,
+      "descripcion": "En un sartén grande, cocinar la carne marinada hasta que esté bien cocida y ligeramente dorada."
+    },
+    {
+      "paso": 4,
+      "descripcion": "Servir la carne en tortillas calientes, acompañada de piña, cilantro y cebolla."
+    }
+  ],
+  "nutricion": {
+    "calorias": 450,
+    "proteinas": "30g",
+    "grasas": "20g",
+    "carbohidratos": "35g"
+  }
+}
